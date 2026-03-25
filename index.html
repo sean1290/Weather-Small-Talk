@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small Talk: Weather ☀️</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #e0f4ff;
+    --blue: #3a9fd1;
+    --blue-dark: #1e6fa0;
+    --yellow: #ffd84d;
+    --orange: #ff9b3a;
+    --white: #ffffff;
+    --text: #1a2e3b;
+    --muted: #5a7a8c;
+    --card-bg: #ffffff;
+    --section-bg: #f0f9ff;
+    --radius: 18px;
+    --shadow: 0 6px 24px rgba(30,80,120,0.10);
+    --green: #3dbc7e;
+    --purple: #9b6fd4;
+    --coral: #ff6b6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(160deg, #cce9fb 0%, #e8f6ff 40%, #fff7e6 100%);
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 48px 20px 32px;
+    position: relative;
+  }
+  .hero-icons { font-size: 2.8rem; letter-spacing: 6px; margin-bottom: 10px; }
+  .hero h1 {
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: var(--blue-dark);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  .hero h1 span { color: var(--orange); }
+  .hero p {
+    margin-top: 10px;
+    font-size: 1.05rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .level-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-top: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  .tab-nav {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 0 20px 24px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: white;
+    border: 2.5px solid transparent;
+    border-radius: 50px;
+    padding: 9px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .tab-btn.active {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+    box-shadow: 0 4px 14px rgba(58,159,209,0.35);
+  }
+
+  /* SECTIONS */
+  .section { display: none; padding: 0 20px 60px; max-width: 960px; margin: 0 auto; }
+  .section.active { display: block; }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--blue-dark);
+    margin-bottom: 6px;
+  }
+  .section-sub {
+    font-size: 0.92rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+
+  /* ── FLASHCARDS ── */
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .flashcard {
+    perspective: 800px;
+    height: 190px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+    border-radius: var(--radius);
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .flashcard-front {
+    background: var(--white);
+    border: 2.5px solid #d6eaf8;
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+    color: white;
+    transform: rotateY(180deg);
+  }
+  .card-icon { font-size: 2.8rem; margin-bottom: 8px; }
+  .card-word { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+  .card-type { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-ko { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .card-en-def { font-size: 0.8rem; opacity: 0.85; text-align: center; font-weight: 600; }
+  .tap-hint { font-size: 0.72rem; color: #bbb; margin-top: 8px; font-weight: 600; }
+
+  /* ── PHRASES ── */
+  .phrases-grid { display: flex; flex-direction: column; gap: 14px; }
+  .phrase-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--blue);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .phrase-card.starter { border-left-color: var(--orange); }
+  .phrase-card.response { border-left-color: var(--green); }
+  .phrase-card.followup { border-left-color: var(--purple); }
+  .phrase-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 2px;
+  }
+  .phrase-label.s { color: var(--orange); }
+  .phrase-label.r { color: var(--green); }
+  .phrase-label.f { color: var(--purple); }
+  .phrase-en { font-size: 1rem; font-weight: 700; color: var(--text); }
+  .phrase-en .blank { background: #ffedb3; border-radius: 4px; padding: 1px 5px; }
+  .phrase-ko { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+  .phrase-note { font-size: 0.78rem; color: #aaa; font-style: italic; }
+
+  /* category tabs */
+  .cat-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .cat-btn {
+    padding: 6px 16px;
+    border-radius: 50px;
+    border: 2px solid #e0edf5;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: white;
+    color: var(--muted);
+    transition: all 0.18s;
+  }
+  .cat-btn.active-s { background: var(--orange); color: white; border-color: var(--orange); }
+  .cat-btn.active-r { background: var(--green); color: white; border-color: var(--green); }
+  .cat-btn.active-f { background: var(--purple); color: white; border-color: var(--purple); }
+  .cat-btn.active-all { background: var(--blue); color: white; border-color: var(--blue); }
+
+  /* ── DIALOGUES ── */
+  .dialogue-list { display: flex; flex-direction: column; gap: 24px; }
+  .dialogue-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .dialogue-header {
+    padding: 14px 22px;
+    font-size: 1rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+  }
+  .dialogue-header.d1 { background: linear-gradient(90deg, #3a9fd1, #5ec5f0); }
+  .dialogue-header.d2 { background: linear-gradient(90deg, #ff9b3a, #ffbf6b); }
+  .dialogue-header.d3 { background: linear-gradient(90deg, #3dbc7e, #6ddba7); }
+  .dialogue-header.d4 { background: linear-gradient(90deg, #9b6fd4, #c09ae8); }
+  .dialogue-header.d5 { background: linear-gradient(90deg, #ff6b6b, #ff9b9b); }
+  .dialogue-tag {
+    background: rgba(255,255,255,0.25);
+    border-radius: 20px;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .dialogue-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .bubble-row { display: flex; gap: 12px; align-items: flex-start; }
+  .bubble-row.right { flex-direction: row-reverse; }
+  .speaker-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: white;
+  }
+  .av-a { background: var(--blue); }
+  .av-b { background: var(--orange); }
+  .bubble {
+    max-width: 80%;
+    padding: 10px 16px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    font-weight: 600;
+  }
+  .bubble-a { background: #e8f5fd; border-top-left-radius: 4px; }
+  .bubble-b { background: #fff3e0; border-top-right-radius: 4px; }
+  .bubble strong { color: var(--blue-dark); font-weight: 800; }
+  .bubble em { color: var(--coral); font-style: normal; font-weight: 700; }
+  .bubble-ko { font-size: 0.78rem; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .roleplay-cta {
+    margin: 10px 22px 18px;
+    background: var(--section-bg);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-weight: 600;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .roleplay-cta span { font-size: 1.2rem; }
+
+  /* ── TIPS ── */
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .tip-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .tip-icon { font-size: 2rem; margin-bottom: 10px; }
+  .tip-title { font-size: 1rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 6px; }
+  .tip-body { font-size: 0.88rem; color: var(--muted); font-weight: 600; line-height: 1.6; }
+  .tip-examples { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .tip-ex {
+    background: var(--section-bg);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* scroll */
+  html { scroll-behavior: smooth; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #b0d4e8; border-radius: 3px; }
+
+  /* SUB-TABS */
+  .subtab-btn {
+    background: white;
+    border: 2.5px solid #d6eaf8;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .subtab-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .subtab-active {
+    background: var(--orange) !important;
+    color: white !important;
+    border-color: var(--orange) !important;
+    box-shadow: 0 4px 14px rgba(255,155,58,0.35) !important;
+  }
+
+  /* MULTIPLE CHOICE QUIZ */
+  .pq-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    border-left: 5px solid var(--blue);
+  }
+  .pq-type-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .pq-type-response { background: #e6faf1; color: var(--green); }
+  .pq-type-followup { background: #f3eeff; color: var(--purple); }
+  .pq-prompt {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--blue-dark);
+    margin-bottom: 4px;
+    line-height: 1.45;
+  }
+  .pq-prompt-ko {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .pq-options { display: flex; flex-direction: column; gap: 9px; }
+  .pq-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--section-bg);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 11px 16px;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: left;
+    width: 100%;
+  }
+  .pq-option:hover { border-color: var(--blue); background: #e0f4ff; }
+  .pq-option.selected { border-color: var(--blue); background: #d0ecfb; }
+  .pq-option.correct { border-color: var(--green) !important; background: #e6faf1 !important; color: #1a5c3a; }
+  .pq-option.wrong   { border-color: var(--coral) !important; background: #fff0f0 !important; color: #8b0000; }
+  .pq-option.reveal  { border-color: var(--green) !important; background: #e6faf1 !important; opacity: 0.75; }
+  .pq-letter {
+    font-weight: 900;
+    font-size: 0.85rem;
+    background: white;
+    border-radius: 6px;
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--blue-dark);
+    border: 1.5px solid #cce4f5;
+  }
+  .pq-explanation {
+    margin-top: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: none;
+  }
+  .pq-explanation.show { display: block; }
+  .pq-explanation.good { background: #e6faf1; color: #1a5c3a; }
+  .pq-explanation.bad  { background: #fff0f0; color: #8b0000; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-icons">🌤️⛅🌧️❄️🌈</div>
+  <h1>Small Talk:<br><span>The Weather</span></h1>
+  <p>Speaking Class · ESL Intermediate</p>
+  <div class="level-badge">📚 Today's Lesson</div>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('vocab', this)">📖 Vocabulary</button>
+  <button class="tab-btn" onclick="showTab('phrases', this)">💬 Phrases</button>
+  <button class="tab-btn" onclick="showTab('dialogues', this)">🎭 Dialogues</button>
+  <button class="tab-btn" onclick="showTab('tips', this)">💡 Tips</button>
+</nav>
+
+<!-- ═══════════ VOCABULARY ═══════════ -->
+<section id="vocab" class="section active">
+  <div class="section-title">🌡️ Key Vocabulary</div>
+  <div class="section-sub">카드를 클릭하면 뒤집혀요! (Click each card to flip it!)</div>
+  <div class="flashcard-grid">
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">☀️</div>
+          <div class="card-word">Sunny</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">☀️ 맑은, 화창한</div>
+          <div class="card-en-def">Bright with lots of sunlight; no clouds</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">⛅</div>
+          <div class="card-word">Cloudy</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">⛅ 흐린, 구름 낀</div>
+          <div class="card-en-def">Covered with clouds; not sunny</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌧️</div>
+          <div class="card-word">Rainy</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌧️ 비가 오는</div>
+          <div class="card-en-def">Lots of rain falling from the sky</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌨️</div>
+          <div class="card-word">Snowy</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌨️ 눈이 오는</div>
+          <div class="card-en-def">Snow is falling or covering the ground</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">💨</div>
+          <div class="card-word">Windy</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">💨 바람이 강한</div>
+          <div class="card-en-def">Strong wind blowing through the air</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌫️</div>
+          <div class="card-word">Foggy</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌫️ 안개가 낀</div>
+          <div class="card-en-def">Thick fog makes it hard to see far</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌩️</div>
+          <div class="card-word">Stormy</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌩️ 폭풍우가 치는</div>
+          <div class="card-en-def">Strong storm with rain, wind, thunder</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🥵</div>
+          <div class="card-word">Humid</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🥵 습한, 습도가 높은</div>
+          <div class="card-en-def">Air contains lots of water vapor; feels sticky</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🏜️</div>
+          <div class="card-word">Dry</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🏜️ 건조한</div>
+          <div class="card-en-def">Little or no moisture in the air</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🥶</div>
+          <div class="card-word">Freezing</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🥶 몹시 추운, 영하의</div>
+          <div class="card-en-def">Extremely cold; at or below 0°C</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌬️</div>
+          <div class="card-word">Chilly</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌬️ 쌀쌀한</div>
+          <div class="card-en-def">Slightly cold; cool and uncomfortable</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌦️</div>
+          <div class="card-word">Misty</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌦️ 안개비 내리는, 뿌연</div>
+          <div class="card-en-def">Light fog or fine rain; hazy atmosphere</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">⚡</div>
+          <div class="card-word">Lightning</div>
+          <div class="card-type">noun</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">⚡ 번개</div>
+          <div class="card-en-def">A sudden bright flash of electricity in the sky</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌩️</div>
+          <div class="card-word">Thunder</div>
+          <div class="card-type">noun</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌩️ 천둥</div>
+          <div class="card-en-def">The loud rumbling sound after lightning</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌧️</div>
+          <div class="card-word">Pouring</div>
+          <div class="card-type">verb/adj</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌧️ 폭우가 쏟아지는</div>
+          <div class="card-en-def">Rain falling very heavily and fast</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">😅</div>
+          <div class="card-word">Sweating</div>
+          <div class="card-type">verb</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">😅 땀을 흘리는</div>
+          <div class="card-en-def">Producing sweat due to heat or activity</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🏖️</div>
+          <div class="card-word">Sun bathe</div>
+          <div class="card-type">verb</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🏖️ 일광욕하다</div>
+          <div class="card-en-def">Lying in the sun to get a tan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="card-icon">🌤️</div>
+          <div class="card-word">Warm</div>
+          <div class="card-type">adjective</div>
+          <div class="tap-hint">탭하여 뒤집기 ↩</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="card-ko">🌤️ 따뜻한</div>
+          <div class="card-en-def">Pleasantly hot; comfortable temperature</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DRAG & MATCH QUIZ -->
+  <div style="margin-top:52px;">
+    <div class="section-title">🎯 Drag &amp; Match Quiz</div>
+    <div class="section-sub">영어 단어를 한국어 뜻에 드래그하세요! (Drag each English word to its Korean meaning!)</div>
+
+    <div id="scoreboard" style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px;align-items:center;">
+      <div style="background:white;border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;min-width:100px;">
+        <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);">Current</div>
+        <div id="score-current" style="font-size:2rem;font-weight:900;color:var(--blue-dark);">–</div>
+      </div>
+      <div style="background:white;border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;min-width:100px;">
+        <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);">Best</div>
+        <div id="score-best" style="font-size:2rem;font-weight:900;color:var(--orange);">–</div>
+      </div>
+      <div style="background:white;border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;min-width:100px;">
+        <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);">Attempts</div>
+        <div id="score-attempts" style="font-size:2rem;font-weight:900;color:var(--purple);">0</div>
+      </div>
+      <div style="margin-left:auto;">
+        <button onclick="initQuiz()" style="background:var(--blue);color:white;border:none;border-radius:50px;padding:12px 26px;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(58,159,209,0.35);">🔄 Retake Quiz</button>
+      </div>
+    </div>
+
+    <div id="quiz-area" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px;">📝 English Words — drag these!</div>
+        <div id="words-col" style="display:flex;flex-direction:column;gap:10px;min-height:200px;"></div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px;">🇰🇷 Korean Definitions — drop here!</div>
+        <div id="defs-col" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:22px;">
+      <button onclick="checkAnswers()" id="check-btn" style="background:var(--green);color:white;border:none;border-radius:50px;padding:13px 34px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(61,188,126,0.35);">✅ Check Answers</button>
+    </div>
+    <div id="quiz-result" style="display:none;margin-top:20px;text-align:center;background:white;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);"></div>
+  </div>
+
+</section>
+
+<!-- ═══════════ PHRASES ═══════════ -->
+<section id="phrases" class="section">
+  <div class="section-title">💬 Phrases & Responses</div>
+
+  <!-- Sub-tab nav -->
+  <div style="display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;">
+    <button class="subtab-btn subtab-active" id="subtab-phrases-btn" onclick="showSubtab('phrases-content','subtab-phrases-btn')">📋 Phrases List</button>
+    <button class="subtab-btn" id="subtab-pquiz-btn" onclick="showSubtab('pquiz-content','subtab-pquiz-btn')">🧠 Response Quiz</button>
+  </div>
+
+  <!-- ── PHRASES LIST ── -->
+  <div id="phrases-content">
+    <div class="section-sub" style="margin-top:-10px;">클릭하여 카테고리별로 보기 (Filter by category)</div>
+    <div class="cat-tabs">
+      <button class="cat-btn active-all" onclick="filterPhrases('all', this)">🌈 All</button>
+      <button class="cat-btn" onclick="filterPhrases('s', this)">🔶 Conversation Starters</button>
+      <button class="cat-btn" onclick="filterPhrases('r', this)">🟢 Responses</button>
+      <button class="cat-btn" onclick="filterPhrases('f', this)">🟣 Follow-up Questions</button>
+    </div>
+    <div class="phrases-grid" id="phraseList">
+
+    <!-- STARTERS -->
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Beautiful day, isn't it?</div>
+      <div class="phrase-ko">날씨 정말 좋죠?</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Can you believe all of this rain we've been having?</div>
+      <div class="phrase-ko">요즘 이렇게 비가 많이 오는 게 믿어지세요?</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">It looks like it's going to storm.</div>
+      <div class="phrase-ko">폭풍이 올 것 같아요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">We couldn't ask for a nicer day, could we?</div>
+      <div class="phrase-ko">이보다 더 좋은 날씨는 없을 것 같아요, 그렇죠?</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">How about this weather?</div>
+      <div class="phrase-ko">오늘 날씨 어때요? / 이 날씨 좀 봐요!</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">It's so nice out today, isn't it?</div>
+      <div class="phrase-ko">오늘 밖에 나가기 정말 좋은 날씨죠, 그렇죠?</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">It's freezing today! Hopefully it doesn't snow.</div>
+      <div class="phrase-ko">오늘 진짜 추워요! 눈이 안 왔으면 좋겠어요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Wow, it's really <span class="blank">hot / cold</span> for this time of year.</div>
+      <div class="phrase-ko">와, 이 계절치고는 정말 덥네요 / 춥네요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">It's really been <span class="blank">pouring all day</span>, huh?</div>
+      <div class="phrase-ko">오늘 하루 종일 폭우가 쏟아지고 있네요, 그죠?</div>
+      <div class="phrase-note">💡 "pouring" = raining very heavily</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Wow, it's so hot outside today, I've been sweating non-stop!</div>
+      <div class="phrase-ko">오늘 밖이 너무 더워서 계속 땀이 나요!</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">It's finally warm outside and I can go out with only a t-shirt.</div>
+      <div class="phrase-ko">드디어 밖이 따뜻해져서 티셔츠 하나만 입고 나갈 수 있어요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Tonight will be a little chilly so I'm going to bring an extra jacket.</div>
+      <div class="phrase-ko">오늘 밤은 조금 쌀쌀할 것 같아서 재킷을 하나 더 챙길 거예요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Can you believe how cold it's been lately with all of this snow?</div>
+      <div class="phrase-ko">요즘 눈도 많이 오고 이렇게 추운 게 믿어지세요?</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">I wish it wasn't cloudy today… Everyone planned to sun bathe at the beach!</div>
+      <div class="phrase-ko">오늘 흐리지 않았으면 좋겠어요… 다들 해변에서 일광욕하려고 했는데!</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">It is so windy that it almost blew me over when I tried to walk outside.</div>
+      <div class="phrase-ko">바람이 너무 강해서 밖에 나가려다 거의 날아갈 뻔했어요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Everyone always thinks San Francisco is warm but really it is often foggy and misty, especially in the evenings.</div>
+      <div class="phrase-ko">다들 샌프란시스코가 따뜻하다고 생각하지만, 특히 저녁에는 안개가 자욱하고 뿌연 경우가 많아요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Last night it was so foggy when I was driving home that I could barely see in front of me!</div>
+      <div class="phrase-ko">어젯밤에 집에 운전하고 가는데 안개가 너무 짙어서 앞이 거의 안 보였어요!</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Wow, it's so humid today that I started sweating right when I walked outside!</div>
+      <div class="phrase-ko">와, 오늘 너무 습해서 밖에 나가자마자 땀이 났어요!</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">All of this loud thunder is making my dog very nervous.</div>
+      <div class="phrase-ko">이 우렁찬 천둥 소리 때문에 우리 강아지가 많이 불안해하고 있어요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Conversation Starter</div>
+      <div class="phrase-en">Did you see that intense lightning flash? It really lit up the entire sky.</div>
+      <div class="phrase-ko">저 강렬한 번개 봤어요? 하늘 전체가 환하게 빛났어요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Opinion Starter</div>
+      <div class="phrase-en">I strongly prefer sunny days to rainy days because there's nothing better than relaxing at the beach.</div>
+      <div class="phrase-ko">비 오는 날보다 맑은 날이 훨씬 좋아요. 해변에서 휴식하는 것만큼 좋은 게 없거든요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Opinion Starter</div>
+      <div class="phrase-en">I prefer dry weather to humid weather because it's much easier to do my hair.</div>
+      <div class="phrase-ko">습한 날씨보다 건조한 날씨가 더 좋아요. 머리 손질이 훨씬 쉽거든요.</div>
+    </div>
+    <div class="phrase-card starter" data-cat="s">
+      <div class="phrase-label s">🔶 Warning Starter</div>
+      <div class="phrase-en">I wouldn't go outside right now, it's really stormy!</div>
+      <div class="phrase-ko">지금은 밖에 안 나가는 게 좋을 것 같아요, 폭풍이 심하거든요!</div>
+    </div>
+
+    <!-- RESPONSES -->
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">I know, right? It's absolutely gorgeous!</div>
+      <div class="phrase-ko">그러게요! 정말 너무 좋은 날씨예요!</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">Yeah, I hope it clears up soon.</div>
+      <div class="phrase-ko">네, 날씨가 빨리 개었으면 좋겠어요.</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">Tell me about it! I got completely soaked on my way here.</div>
+      <div class="phrase-ko">맞아요! 여기 오는 길에 완전히 흠뻑 젖었어요.</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">Absolutely. Days like this don't come around very often.</div>
+      <div class="phrase-ko">정말요. 이런 날씨가 자주 오지는 않잖아요.</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">I know, I can't believe how warm / cold it's been!</div>
+      <div class="phrase-ko">맞아요, 이렇게 따뜻하다니 / 춥다니 믿을 수가 없어요!</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">I love it! This kind of weather is perfect for being outdoors.</div>
+      <div class="phrase-ko">좋아요! 이런 날씨는 야외 활동하기 딱 좋아요.</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">Not really my favorite — I much prefer sunny weather.</div>
+      <div class="phrase-ko">제 취향은 아닌데요. 저는 맑은 날씨를 훨씬 더 좋아해요.</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">I actually love rainy / snowy days. They feel so cozy!</div>
+      <div class="phrase-ko">사실 비 오는 날 / 눈 오는 날을 좋아해요. 너무 아늑한 느낌이에요!</div>
+    </div>
+    <div class="phrase-card response" data-cat="r">
+      <div class="phrase-label r">🟢 Response</div>
+      <div class="phrase-en">I hope the forecast is wrong. I have plans this weekend!</div>
+      <div class="phrase-ko">예보가 틀렸으면 좋겠어요. 이번 주말에 계획이 있거든요!</div>
+    </div>
+
+    <!-- FOLLOW-UP QUESTIONS -->
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">Did you check the weather forecast?</div>
+      <div class="phrase-ko">날씨 예보 확인했어요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">What's the weather supposed to be like this weekend?</div>
+      <div class="phrase-ko">이번 주말 날씨는 어떻다고 해요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">Do you prefer hot weather or cold weather?</div>
+      <div class="phrase-ko">더운 날씨가 좋아요, 추운 날씨가 좋아요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">Does weather like this affect your mood?</div>
+      <div class="phrase-ko">이런 날씨가 기분에 영향을 미쳐요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">What do you usually do on a rainy / snowy day?</div>
+      <div class="phrase-ko">비 오는 날 / 눈 오는 날에는 주로 무엇을 하나요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">Have you ever experienced extreme weather before?</div>
+      <div class="phrase-ko">극단적인 날씨를 경험한 적 있어요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">Is the weather here similar to your hometown?</div>
+      <div class="phrase-ko">이곳의 날씨가 고향 날씨와 비슷한가요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">What's your favorite season and why?</div>
+      <div class="phrase-ko">가장 좋아하는 계절이 뭐예요? 이유는요?</div>
+    </div>
+    <div class="phrase-card followup" data-cat="f">
+      <div class="phrase-label f">🟣 Follow-up Question</div>
+      <div class="phrase-en">Do you have any plans because of / despite the weather?</div>
+      <div class="phrase-ko">날씨 때문에 / 날씨에도 불구하고 어떤 계획이 있나요?</div>
+    </div>
+
+  </div><!-- end phrases-grid -->
+  </div><!-- end phrases-content -->
+
+  <!-- ── RESPONSE QUIZ ── -->
+  <div id="pquiz-content" style="display:none;">
+    <div class="section-sub" style="margin-top:-10px;">주어진 문장에 가장 적절한 응답이나 후속 질문을 고르세요! (Choose the best response or follow-up question!)</div>
+
+    <!-- Scoreboard -->
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px;align-items:center;">
+      <div style="background:white;border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;min-width:100px;">
+        <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);">Current</div>
+        <div id="pq-score-current" style="font-size:2rem;font-weight:900;color:var(--blue-dark);">–</div>
+      </div>
+      <div style="background:white;border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;min-width:100px;">
+        <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);">Best</div>
+        <div id="pq-score-best" style="font-size:2rem;font-weight:900;color:var(--orange);">–</div>
+      </div>
+      <div style="background:white;border-radius:14px;padding:14px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;min-width:100px;">
+        <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);">Attempts</div>
+        <div id="pq-score-attempts" style="font-size:2rem;font-weight:900;color:var(--purple);">0</div>
+      </div>
+      <div style="margin-left:auto;">
+        <button onclick="initPQuiz()" style="background:var(--blue);color:white;border:none;border-radius:50px;padding:12px 26px;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(58,159,209,0.35);">🔄 Retake Quiz</button>
+      </div>
+    </div>
+
+    <div id="pquiz-questions"></div>
+
+    <div style="text-align:center;margin-top:28px;">
+      <button onclick="checkPQuiz()" style="background:var(--green);color:white;border:none;border-radius:50px;padding:13px 34px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(61,188,126,0.35);">✅ Check Answers</button>
+    </div>
+    <div id="pquiz-result" style="display:none;margin-top:20px;text-align:center;background:white;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);"></div>
+  </div><!-- end pquiz-content -->
+
+</section>
+
+<!-- ═══════════ DIALOGUES ═══════════ -->
+<section id="dialogues" class="section">
+  <div class="section-title">🎭 Dialogues & Role Play</div>
+  <div class="section-sub">대화를 읽고 파트너와 함께 연습해 보세요! (Read the dialogues and practice with a partner!)</div>
+  <div class="dialogue-list">
+
+    <!-- Dialogue 1 -->
+    <div class="dialogue-card">
+      <div class="dialogue-header d1">
+        ☀️ Dialogue 1: A Beautiful Day
+        <span class="dialogue-tag">Beginner</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a"><strong>Beautiful day, isn't it?</strong> I can't believe how nice it is outside!</div>
+            <div class="bubble-ko">날씨 정말 좋죠? 밖이 이렇게 좋다니 믿을 수가 없어요!</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b"><em>I know, right?</em> It's absolutely gorgeous. We couldn't ask for a nicer day!</div>
+            <div class="bubble-ko">그러게요! 정말 너무 아름다워요. 이보다 더 좋은 날씨는 없을 것 같아요!</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Definitely. <strong>What's the weather supposed to be like this weekend?</strong></div>
+            <div class="bubble-ko">맞아요. 이번 주말 날씨는 어떻다고 해요?</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">I heard it's going to be sunny all weekend! <em>Do you have any plans?</em></div>
+            <div class="bubble-ko">주말 내내 맑을 거라고 들었어요! 혹시 계획 있어요?</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Yes! I'm planning to go to the beach. Days like this are perfect for it!</div>
+            <div class="bubble-ko">네! 해변에 갈 계획이에요. 이런 날씨에는 딱이죠!</div>
+          </div>
+        </div>
+      </div>
+      <div class="roleplay-cta">
+        <span>🎯</span>
+        <div><strong>Role Play:</strong> Practice with a partner. Then try changing the weather: What if it was rainy? Or snowy? How would the conversation change? 비 오는 날이나 눈 오는 날로 바꿔서 연습해보세요!</div>
+      </div>
+    </div>
+
+    <!-- Dialogue 2 -->
+    <div class="dialogue-card">
+      <div class="dialogue-header d2">
+        🌧️ Dialogue 2: All This Rain
+        <span class="dialogue-tag">Intermediate</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a"><strong>Can you believe all of this rain we've been having?</strong> It's been pouring all week!</div>
+            <div class="bubble-ko">요즘 이렇게 비가 많이 오는 게 믿어지세요? 일주일 내내 폭우가 내렸어요!</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b"><em>Tell me about it!</em> I got completely soaked on my way to work this morning. I really hope it clears up soon.</div>
+            <div class="bubble-ko">맞아요! 오늘 아침 출근하다가 완전히 흠뻑 젖었어요. 날씨가 빨리 개었으면 정말 좋겠어요.</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Me too. <strong>Does weather like this affect your mood?</strong></div>
+            <div class="bubble-ko">저도요. 이런 날씨가 기분에 영향을 미쳐요?</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">Honestly, yes. I feel much more tired and unmotivated on rainy days. <em>What about you?</em></div>
+            <div class="bubble-ko">솔직히 그래요. 비 오는 날에는 훨씬 더 피곤하고 의욕이 없어요. 당신은요?</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Actually, I kind of <em>love</em> rainy days! They feel so cozy for staying home with a book and hot tea.</div>
+            <div class="bubble-ko">사실 저는 비 오는 날을 꽤 좋아해요! 집에서 책 읽고 뜨거운 차 마시기 딱 좋은 날씨잖아요.</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">Ha! That actually does sound nice. <strong>Do you prefer rainy weather to sunny weather, then?</strong></div>
+            <div class="bubble-ko">하하! 그거 정말 좋겠네요. 그럼 맑은 날보다 비 오는 날을 더 좋아하는 건가요?</div>
+          </div>
+        </div>
+      </div>
+      <div class="roleplay-cta">
+        <span>🎯</span>
+        <div><strong>Role Play:</strong> Share your real opinions! Do you like rainy days? Why or why not? Use phrases like <em>"I strongly prefer... because..."</em> and <em>"I actually love / hate..."</em> 자신의 진짜 의견을 나눠보세요!</div>
+      </div>
+    </div>
+
+    <!-- Dialogue 3 -->
+    <div class="dialogue-card">
+      <div class="dialogue-header d3">
+        🌩️ Dialogue 3: Stormy Night
+        <span class="dialogue-tag">Intermediate</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a"><strong>I wouldn't go outside right now</strong> — it's really stormy! Did you see that lightning flash just now?</div>
+            <div class="bubble-ko">지금은 밖에 안 나가는 게 좋을 것 같아요 — 폭풍이 심해요! 방금 번개 봤어요?</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">Yes! <em>It really lit up the entire sky.</em> And all this loud thunder is making me nervous too!</div>
+            <div class="bubble-ko">네! 하늘 전체가 환하게 빛났어요. 그리고 이 우렁찬 천둥 소리도 저를 긴장하게 만들어요!</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">It looks like it's going to storm all night. <strong>Have you ever experienced a really intense storm before?</strong></div>
+            <div class="bubble-ko">밤새 폭풍이 계속될 것 같아요. 전에 정말 강한 폭풍을 경험한 적 있어요?</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">Once, during a typhoon last summer! The winds were so strong they almost blew over a tree near my house. <em>What about you?</em></div>
+            <div class="bubble-ko">작년 여름 태풍 때 한 번이요! 바람이 너무 강해서 우리 집 근처 나무가 거의 쓰러질 뻔했어요. 당신은요?</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Nothing that dramatic! I think I prefer a light drizzle to a full thunderstorm any day.</div>
+            <div class="bubble-ko">그 정도는 아니에요! 저는 폭풍보다는 가벼운 이슬비가 훨씬 나은 것 같아요.</div>
+          </div>
+        </div>
+      </div>
+      <div class="roleplay-cta">
+        <span>🎯</span>
+        <div><strong>Role Play:</strong> Talk about a real weather event you've experienced. Use past tense: <em>"It was so... that..."</em> / <em>"The wind / rain was so strong that..."</em> 실제로 경험한 날씨 사건에 대해 이야기해 보세요!</div>
+      </div>
+    </div>
+
+    <!-- Dialogue 4 -->
+    <div class="dialogue-card">
+      <div class="dialogue-header d4">
+        🥵 Dialogue 4: So Humid!
+        <span class="dialogue-tag">Intermediate</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a"><strong>Wow, it's so humid today</strong> that I started sweating right when I walked outside!</div>
+            <div class="bubble-ko">와, 오늘 너무 습해서 밖에 나가자마자 땀이 났어요!</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b"><em>I know!</em> I prefer dry weather to humid weather. It's so much easier to do my hair and I don't feel sticky all day.</div>
+            <div class="bubble-ko">그러게요! 저는 습한 날씨보다 건조한 날씨가 훨씬 좋아요. 머리 손질도 훨씬 쉽고 하루 종일 끈적한 느낌도 안 나거든요.</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Totally. <strong>What's the weather like where you're originally from?</strong> Is it this humid?</div>
+            <div class="bubble-ko">완전히 동의해요. 고향의 날씨는 어때요? 이렇게 습한가요?</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">Not really — back home it's much drier. The summers are hot but not nearly as sticky as this!</div>
+            <div class="bubble-ko">별로요 — 고향은 훨씬 건조해요. 여름에 덥긴 하지만 여기만큼 끈적이지는 않아요!</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">That sounds amazing. <em>Do you miss that kind of weather?</em></div>
+            <div class="bubble-ko">그거 정말 좋겠네요. 그런 날씨가 그립지 않아요?</div>
+          </div>
+        </div>
+      </div>
+      <div class="roleplay-cta">
+        <span>🎯</span>
+        <div><strong>Role Play:</strong> Compare weather in two different places you know. Practice: <em>"The weather in [place] is much more... than [place] because..."</em> 두 장소의 날씨를 비교해서 이야기해보세요!</div>
+      </div>
+    </div>
+
+    <!-- Dialogue 5 -->
+    <div class="dialogue-card">
+      <div class="dialogue-header d5">
+        ❄️ Dialogue 5: Cold Snap
+        <span class="dialogue-tag">Advanced</span>
+      </div>
+      <div class="dialogue-body">
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a"><strong>It's freezing today!</strong> Wow, it's really cold for this time of year, don't you think?</div>
+            <div class="bubble-ko">오늘 정말 추워요! 와, 이 계절치고는 진짜 춥네요, 그렇죠?</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b"><em>Absolutely.</em> Can you believe how cold it's been lately with all of this snow? I had to dig my car out this morning!</div>
+            <div class="bubble-ko">맞아요. 눈도 많이 오고 요즘 이렇게 추운 게 믿어지세요? 오늘 아침에 차에서 눈을 퍼내야 했어요!</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Oh no! I heard tonight will be even colder. <strong>Did you check the forecast?</strong> I hope it doesn't drop below zero.</div>
+            <div class="bubble-ko">이런! 오늘 밤은 더 추울 거라고 들었어요. 예보 확인했어요? 영하로 내려가지 않으면 좋겠는데요.</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">I did, and unfortunately it's going to be even colder with possible snow flurries. <em>I'm definitely wearing extra layers tomorrow.</em></div>
+            <div class="bubble-ko">확인했는데, 안타깝게도 눈발이 날릴 가능성과 함께 더 추워진다고 해요. 내일은 옷을 더 껴입을 거예요.</div>
+          </div>
+        </div>
+        <div class="bubble-row">
+          <div class="speaker-avatar av-a">A</div>
+          <div>
+            <div class="bubble bubble-a">Smart idea. Honestly, <strong>what's your favorite season?</strong> I feel like I could never truly enjoy winter.</div>
+            <div class="bubble-ko">좋은 생각이에요. 솔직히 가장 좋아하는 계절이 뭐예요? 저는 겨울을 진정으로 즐길 수 없을 것 같아요.</div>
+          </div>
+        </div>
+        <div class="bubble-row right">
+          <div class="speaker-avatar av-b">B</div>
+          <div>
+            <div class="bubble bubble-b">I actually love winter! There's something magical about a fresh snowfall. But I do understand why people prefer sunny days.</div>
+            <div class="bubble-ko">저는 사실 겨울을 좋아해요! 새로 내린 눈에는 뭔가 마법 같은 게 있잖아요. 하지만 왜 사람들이 맑은 날을 좋아하는지도 이해해요.</div>
+          </div>
+        </div>
+      </div>
+      <div class="roleplay-cta">
+        <span>🎯</span>
+        <div><strong>Role Play:</strong> Continue the conversation! Ask: <em>"What do you usually do on cold / snowy days?"</em> Then share your favorite season with 2–3 reasons why. 대화를 계속 이어가 보세요! 좋아하는 계절을 2~3가지 이유와 함께 이야기해보세요.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════ TIPS ═══════════ -->
+<section id="tips" class="section">
+  <div class="section-title">💡 Speaking Tips</div>
+  <div class="section-sub">날씨 대화를 더 자연스럽게 만드는 팁! (Tips to make your weather small talk flow naturally!)</div>
+  <div class="tips-grid">
+
+    <div class="tip-card">
+      <div class="tip-icon">🤝</div>
+      <div class="tip-title">Tag Questions</div>
+      <div class="tip-body">Adding a tag question at the end invites the other person to respond and keeps the conversation going. 상대방이 대화에 참여하도록 유도해요.</div>
+      <div class="tip-examples">
+        <div class="tip-ex">Beautiful day, <strong>isn't it?</strong></div>
+        <div class="tip-ex">It's cold, <strong>isn't it?</strong></div>
+        <div class="tip-ex">We couldn't ask for better, <strong>could we?</strong></div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">💬</div>
+      <div class="tip-title">Show Agreement</div>
+      <div class="tip-body">Use these phrases to agree and show you're engaged in the conversation. 공감을 표현하며 대화에 적극 참여하는 느낌을 줘요.</div>
+      <div class="tip-examples">
+        <div class="tip-ex">I know, right?</div>
+        <div class="tip-ex">Tell me about it!</div>
+        <div class="tip-ex">Absolutely / Totally / Definitely</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🎭</div>
+      <div class="tip-title">Express Preferences</div>
+      <div class="tip-body">Weather is a great topic to share opinions! Use "prefer" to compare. 날씨 대화에서 자신의 선호도를 표현해 보세요.</div>
+      <div class="tip-examples">
+        <div class="tip-ex">I strongly prefer X to Y because...</div>
+        <div class="tip-ex">I much prefer X to Y.</div>
+        <div class="tip-ex">I'd rather have X than Y.</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🔗</div>
+      <div class="tip-title">Keep It Going</div>
+      <div class="tip-body">Follow-up questions prevent awkward silence. Ask about plans, preferences, or experience to extend the chat. 대화가 멈추지 않게 후속 질문을 던져보세요.</div>
+      <div class="tip-examples">
+        <div class="tip-ex">Do you have any plans because of the weather?</div>
+        <div class="tip-ex">Does weather affect your mood?</div>
+        <div class="tip-ex">What's your favorite season?</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🌈</div>
+      <div class="tip-title">Use "So...that"</div>
+      <div class="tip-body">This structure helps describe extreme weather dramatically and naturally. 날씨를 극적으로 표현할 때 사용하는 구조예요.</div>
+      <div class="tip-examples">
+        <div class="tip-ex">It's so hot that I can't go outside.</div>
+        <div class="tip-ex">It was so foggy I could barely see.</div>
+        <div class="tip-ex">It's so windy it almost blew me over!</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">😮</div>
+      <div class="tip-title">Express Surprise</div>
+      <div class="tip-body">Start with an exclamation to express strong reaction to the weather. 강한 반응으로 자연스럽게 대화를 시작하세요.</div>
+      <div class="tip-examples">
+        <div class="tip-ex">Wow, it's really hot/cold today!</div>
+        <div class="tip-ex">Can you believe this weather?!</div>
+        <div class="tip-ex">I can't believe how warm it is!</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  // ── MAIN TABS ──
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── PHRASE SUB-TABS ──
+  function showSubtab(contentId, btnId) {
+    ['phrases-content','pquiz-content'].forEach(id => {
+      document.getElementById(id).style.display = id === contentId ? '' : 'none';
+    });
+    ['subtab-phrases-btn','subtab-pquiz-btn'].forEach(id => {
+      document.getElementById(id).classList.remove('subtab-active');
+    });
+    document.getElementById(btnId).classList.add('subtab-active');
+    if (contentId === 'pquiz-content' && pqAttempts === 0) initPQuiz();
+  }
+
+  // ── PHRASE FILTER ──
+  function filterPhrases(cat, btn) {
+    document.querySelectorAll('.cat-btn').forEach(b => { b.className = 'cat-btn'; });
+    if (cat === 'all') btn.classList.add('active-all');
+    else if (cat === 's') btn.classList.add('active-s');
+    else if (cat === 'r') btn.classList.add('active-r');
+    else if (cat === 'f') btn.classList.add('active-f');
+    document.querySelectorAll('.phrase-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+    });
+  }
+
+  // ── SHARED SHUFFLE ──
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+  // ══════════════════════════════════════════
+  // DRAG & MATCH VOCAB QUIZ
+  // ══════════════════════════════════════════
+  const VOCAB = [
+    { word: '☀️ Sunny',     ko: '맑은, 화창한' },
+    { word: '⛅ Cloudy',    ko: '흐린, 구름 낀' },
+    { word: '🌧️ Rainy',     ko: '비가 오는' },
+    { word: '🌨️ Snowy',     ko: '눈이 오는' },
+    { word: '💨 Windy',     ko: '바람이 강한' },
+    { word: '🌫️ Foggy',     ko: '안개가 낀' },
+    { word: '🌩️ Stormy',    ko: '폭풍우가 치는' },
+    { word: '🥵 Humid',     ko: '습한, 습도가 높은' },
+    { word: '🏜️ Dry',       ko: '건조한' },
+    { word: '🥶 Freezing',  ko: '몹시 추운, 영하의' },
+    { word: '🌬️ Chilly',    ko: '쌀쌀한' },
+    { word: '🌦️ Misty',     ko: '안개비 내리는, 뿌연' },
+    { word: '⚡ Lightning', ko: '번개' },
+    { word: '🌩️ Thunder',   ko: '천둥' },
+    { word: '🌧️ Pouring',   ko: '폭우가 쏟아지는' },
+    { word: '😅 Sweating',  ko: '땀을 흘리는' },
+    { word: '🏖️ Sun bathe', ko: '일광욕하다' },
+    { word: '🌤️ Warm',      ko: '따뜻한' },
+  ];
+
+  let quizData = [];
+  let draggedEl = null;
+  let attempts = 0;
+  let bestScore = null;
+
+  function initQuiz() {
+    quizData = shuffle(VOCAB).slice(0, 8);
+    const shuffledDefs = shuffle(quizData);
+    const wordsCol = document.getElementById('words-col');
+    const defsCol  = document.getElementById('defs-col');
+    wordsCol.innerHTML = '';
+    defsCol.innerHTML  = '';
+    document.getElementById('quiz-result').style.display = 'none';
+
+    shuffle(quizData).forEach(item => {
+      const chip = document.createElement('div');
+      chip.className = 'q-chip';
+      chip.textContent = item.word;
+      chip.draggable = true;
+      chip.dataset.word = item.word;
+      chip.style.cssText = 'background:var(--blue);color:white;border-radius:12px;padding:11px 16px;font-weight:800;font-size:.95rem;cursor:grab;user-select:none;box-shadow:0 3px 10px rgba(58,159,209,.3);transition:transform .15s,opacity .15s;';
+      attachDragEvents(chip);
+      wordsCol.appendChild(chip);
+    });
+
+    shuffledDefs.forEach(item => {
+      const zone = document.createElement('div');
+      zone.className = 'q-zone';
+      zone.dataset.answer = item.word;
+      zone.dataset.placed = '';
+      zone.style.cssText = 'background:white;border:2.5px dashed #b0d4e8;border-radius:12px;padding:11px 16px;font-weight:700;font-size:.92rem;color:var(--text);min-height:46px;transition:background .2s,border-color .2s;';
+      const koLabel = document.createElement('span');
+      koLabel.textContent = item.ko;
+      zone.appendChild(koLabel);
+      const placed = document.createElement('div');
+      placed.className = 'q-placed';
+      placed.style.cssText = 'margin-top:6px;font-size:.85rem;font-weight:800;color:var(--blue-dark);';
+      zone.appendChild(placed);
+
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.background='#e0f4ff'; zone.style.borderColor='var(--blue)'; });
+      zone.addEventListener('dragleave', () => { zone.style.background='white'; zone.style.borderColor='#b0d4e8'; });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.style.background='white'; zone.style.borderColor='#b0d4e8';
+        if (!draggedEl) return;
+        const existing = zone.dataset.placed;
+        if (existing) {
+          const oldChip = document.querySelector(`.q-chip[data-word="${existing}"]`);
+          if (oldChip) oldChip.style.display = '';
+          else { const r = makeChip(existing); document.getElementById('words-col').appendChild(r); }
+        }
+        document.querySelectorAll('.q-zone').forEach(z => {
+          if (z.dataset.placed === draggedEl.dataset.word && z !== zone) {
+            z.dataset.placed = ''; z.querySelector('.q-placed').textContent = '';
+          }
+        });
+        zone.dataset.placed = draggedEl.dataset.word;
+        zone.querySelector('.q-placed').textContent = '→ ' + draggedEl.dataset.word;
+        draggedEl.style.display = 'none';
+        draggedEl = null;
+      });
+      defsCol.appendChild(zone);
+    });
+  }
+
+  function makeChip(word) {
+    const chip = document.createElement('div');
+    chip.className = 'q-chip';
+    chip.textContent = word;
+    chip.draggable = true;
+    chip.dataset.word = word;
+    chip.style.cssText = 'background:var(--blue);color:white;border-radius:12px;padding:11px 16px;font-weight:800;font-size:.95rem;cursor:grab;user-select:none;box-shadow:0 3px 10px rgba(58,159,209,.3);transition:transform .15s,opacity .15s;';
+    attachDragEvents(chip);
+    return chip;
+  }
+
+  function attachDragEvents(chip) {
+    chip.addEventListener('dragstart', () => { draggedEl = chip; setTimeout(() => chip.style.opacity='0.4', 0); });
+    chip.addEventListener('dragend',   () => { chip.style.opacity='1'; chip.style.transform='scale(1)'; });
+    chip.addEventListener('mouseover', () => chip.style.transform='scale(1.03)');
+    chip.addEventListener('mouseout',  () => chip.style.transform='scale(1)');
+  }
+
+  function checkAnswers() {
+    const zones = document.querySelectorAll('.q-zone');
+    let correct = 0;
+    zones.forEach(zone => {
+      const placed = zone.dataset.placed || '';
+      const isCorrect = placed === zone.dataset.answer;
+      if (isCorrect) correct++;
+      zone.style.background  = isCorrect ? '#e6faf1' : (placed ? '#fff0f0' : '#fffbe6');
+      zone.style.borderColor = isCorrect ? 'var(--green)' : (placed ? 'var(--coral)' : '#ffc');
+      zone.style.borderStyle = 'solid';
+    });
+    attempts++;
+    if (bestScore === null || correct > bestScore) bestScore = correct;
+    document.getElementById('score-current').textContent  = correct + '/' + zones.length;
+    document.getElementById('score-best').textContent     = bestScore + '/' + zones.length;
+    document.getElementById('score-attempts').textContent = attempts;
+    const pct = Math.round((correct/zones.length)*100);
+    const emoji = pct===100?'🎉':pct>=75?'😊':pct>=50?'🙂':'💪';
+    const msg   = pct===100?'Perfect! 완벽해요!':pct>=75?'Great job! 잘했어요!':pct>=50?'Good effort! 계속 노력해요!':'Keep practicing! 다시 도전해봐요!';
+    const res = document.getElementById('quiz-result');
+    res.style.display = 'block';
+    res.innerHTML = `<div style="font-size:2.5rem">${emoji}</div>
+      <div style="font-size:1.3rem;font-weight:900;color:var(--blue-dark);margin:6px 0">${correct} / ${zones.length} correct</div>
+      <div style="font-size:1rem;font-weight:700;color:var(--muted)">${msg}</div>
+      <button onclick="initQuiz()" style="margin-top:14px;background:var(--blue);color:white;border:none;border-radius:50px;padding:10px 24px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;">🔄 Try Again</button>`;
+  }
+
+  document.addEventListener('DOMContentLoaded', initQuiz);
+
+  // ══════════════════════════════════════════
+  // MULTIPLE CHOICE PHRASE QUIZ
+  // ══════════════════════════════════════════
+  const ALL_PQ = [
+    { type:'response', prompt:'"Beautiful day, isn\'t it?"', promptKo:'날씨 정말 좋죠?',
+      correct:'I know, right? It\'s absolutely gorgeous!', correctKo:'맞아요, 정말 너무 아름다워요!',
+      wrongs:['Sorry, I don\'t have an umbrella.','Yes, the traffic was terrible this morning.','I forgot to buy groceries yesterday.'],
+      explanation:'✅ "I know, right?" is the perfect warm agreement to a positive weather comment. The other answers talk about completely unrelated topics.' },
+    { type:'response', prompt:'"Can you believe all of this rain we\'ve been having?"', promptKo:'요즘 이렇게 비가 많이 오는 게 믿어지세요?',
+      correct:'Tell me about it! I got completely soaked on my way here.', correctKo:'그러게요! 여기 오는 길에 완전히 흠뻑 젖었어요.',
+      wrongs:['The restaurant was fully booked last weekend.','I think I need a new phone case.','My cat doesn\'t like Mondays.'],
+      explanation:'✅ "Tell me about it!" strongly agrees with the complaint about rain and adds a personal detail. The wrong answers are completely off-topic.' },
+    { type:'response', prompt:'"It looks like it\'s going to storm."', promptKo:'폭풍이 올 것 같아요.',
+      correct:'I wouldn\'t go outside right now then — better stay in!', correctKo:'그럼 지금은 밖에 안 나가는 게 좋겠어요!',
+      wrongs:['Great! Let\'s go to the beach for a swim.','That\'s fine, I need to return my library books.','I love Fridays, don\'t you?'],
+      explanation:'✅ Suggesting to stay in directly responds to a storm warning. Going to the beach during a storm would be dangerous and makes no sense.' },
+    { type:'response', prompt:'"We couldn\'t ask for a nicer day, could we?"', promptKo:'이보다 더 좋은 날씨는 없을 것 같아요, 그렇죠?',
+      correct:'Absolutely. Days like this don\'t come around very often!', correctKo:'맞아요. 이런 날씨가 자주 오지는 않잖아요!',
+      wrongs:['I need to cancel my dentist appointment.','The bus was late again this morning.','My laptop keeps crashing lately.'],
+      explanation:'✅ "Absolutely" agrees enthusiastically and adds a natural observation. The wrong answers ignore the weather comment entirely.' },
+    { type:'response', prompt:'"Wow, it\'s so humid today that I started sweating right when I walked outside!"', promptKo:'오늘 너무 습해서 밖에 나가자마자 땀이 났어요!',
+      correct:'I know! I prefer dry weather — it\'s so much easier to deal with.', correctKo:'그러게요! 저는 건조한 날씨가 훨씬 낫더라고요.',
+      wrongs:['Nice! I love swimming in the ocean.','Did you watch the football game last night?','I\'m thinking of repainting my bedroom.'],
+      explanation:'✅ Sharing a weather preference directly responds to the humidity complaint. The wrong answers are unrelated to humidity or weather.' },
+    { type:'response', prompt:'"It\'s freezing today! Hopefully it doesn\'t snow."', promptKo:'오늘 진짜 추워요! 눈이 안 왔으면 좋겠어요.',
+      correct:'I know, I can\'t believe how cold it\'s been! I\'m wearing three layers.', correctKo:'그러게요, 이렇게 추운 게 믿어지지 않아요! 세 겹이나 입었어요.',
+      wrongs:['That\'s perfect weather for the beach!','Really? I was thinking of ordering pizza tonight.','Oh, I just got a haircut yesterday.'],
+      explanation:'✅ Agreeing about the cold and adding a personal detail (wearing layers) is the natural response. Suggesting beach weather in freezing conditions makes no sense.' },
+    { type:'response', prompt:'"All of this loud thunder is making my dog very nervous."', promptKo:'이 우렁찬 천둥 소리 때문에 우리 강아지가 많이 불안해하고 있어요.',
+      correct:'Oh no, poor thing! Does your dog always get scared during storms?', correctKo:'어머, 불쌍해라! 강아지가 항상 폭풍 때 무서워하나요?',
+      wrongs:['That\'s great! Dogs love loud noises.','I should go buy some new running shoes.','Have you tried the new coffee shop downtown?'],
+      explanation:'✅ Showing empathy and asking a follow-up about the dog is the natural, caring response. Saying dogs love loud noises is factually wrong and socially inappropriate.' },
+    { type:'response', prompt:'"I strongly prefer sunny days to rainy days — there\'s nothing better than relaxing at the beach."', promptKo:'비 오는 날보다 맑은 날이 훨씬 좋아요. 해변에서 쉬는 것만큼 좋은 게 없죠.',
+      correct:'I actually love rainy days! They feel so cozy for staying home with a book.', correctKo:'저는 사실 비 오는 날을 좋아해요! 집에서 책 읽기 딱 좋거든요.',
+      wrongs:['I agree, thunderstorms are my absolute favourite.','Yes, I prefer winter blizzards to any other weather.','That\'s funny — I hate going outdoors at all.'],
+      explanation:'✅ Offering a different but polite opinion keeps the conversation interesting. The wrong answers either contradict themselves or are socially odd.' },
+    { type:'response', prompt:'"It is so windy that it almost blew me over when I tried to walk outside!"', promptKo:'바람이 너무 강해서 밖에 나가려다 거의 날아갈 뻔했어요.',
+      correct:'Oh wow, be careful! The wind has been really intense all day.', correctKo:'와, 조심하세요! 바람이 하루 종일 정말 강했어요.',
+      wrongs:['Sounds perfect for sunbathing on the beach!','I just renewed my gym membership.','That\'s odd — I think the elevator is broken.'],
+      explanation:'✅ Showing concern and confirming the windy conditions is the natural reply. Recommending sunbathing in strong wind is nonsensical.' },
+    { type:'response', prompt:'"Last night it was so foggy when I was driving home — I could barely see!"', promptKo:'어젯밤에 운전하고 오는데 안개가 너무 짙어서 앞이 거의 안 보였어요!',
+      correct:'That sounds scary! How long did it take you to get home?', correctKo:'무서웠겠다! 집에 도착하는 데 얼마나 걸렸어요?',
+      wrongs:['Cool! Fog makes everything look pretty.','Do you know a good recipe for chicken soup?','Have you renewed your library card recently?'],
+      explanation:'✅ Showing concern and asking about the experience is the empathetic, natural response. Calling dangerous fog "pretty" is tone-deaf.' },
+    { type:'followup', prompt:'Someone says: "I love sunny days — I always go hiking when it\'s nice out." What is the best follow-up question?', promptKo:'"맑은 날을 좋아해요 — 날씨가 좋으면 항상 등산을 가요." — 가장 자연스러운 후속 질문은?',
+      correct:'Oh nice! What\'s your favourite trail or hiking spot?', correctKo:'좋겠네요! 좋아하는 등산 코스나 장소가 있어요?',
+      wrongs:['What time does the supermarket close?','Have you considered buying a new car?','Do you know how to fix a broken window?'],
+      explanation:'✅ Asking about their favourite hiking spot directly follows the topic. The wrong answers change the subject completely and would feel very awkward.' },
+    { type:'followup', prompt:'Someone says: "It\'s been raining all week — I\'m so tired of it!" What follow-up keeps the conversation going naturally?', promptKo:'"일주일 내내 비가 왔어요 — 정말 지쳤어요!" — 자연스러운 후속 질문은?',
+      correct:'Does weather like this usually affect your mood?', correctKo:'이런 날씨가 기분에 영향을 미치나요?',
+      wrongs:['What is the capital city of Australia?','Do you know any good plumbers?','Are you interested in learning to code?'],
+      explanation:'✅ Asking about mood and weather is directly related. The other questions are completely off-topic.' },
+    { type:'followup', prompt:'Someone says: "I\'m originally from a tropical country where it\'s always warm." What follow-up is most natural?', promptKo:'"저는 항상 따뜻한 열대 지방 출신이에요." — 가장 자연스러운 후속 질문은?',
+      correct:'Is the weather here very different from back home? Do you miss the warmth?', correctKo:'여기 날씨가 고향과 많이 다른가요? 따뜻한 날씨가 그립지 않아요?',
+      wrongs:['Have you ever been to a ski resort?','What is your opinion on electric cars?','Do you like spicy food?'],
+      explanation:'✅ Comparing local weather with their hometown is the perfect natural follow-up. The other questions ignore what was just said.' },
+    { type:'followup', prompt:'Someone says: "Tonight will be a little chilly, so I\'m going to bring an extra jacket." What follow-up fits best?', promptKo:'"오늘 밤은 쌀쌔해서 재킷을 하나 더 챙길 거예요." — 가장 잘 어울리는 후속 질문은?',
+      correct:'Do you have any plans tonight? Where are you heading?', correctKo:'오늘 밤에 어떤 계획이 있어요? 어디 가세요?',
+      wrongs:['Do you know the speed limit on the highway?','What is your favourite type of pasta?','Have you tried the new smartphone model?'],
+      explanation:'✅ Asking about their evening plans is the logical follow-up when someone mentions preparing to go out. The wrong answers are completely unrelated.' },
+    { type:'followup', prompt:'Someone says: "I prefer dry weather to humid weather because it\'s much easier to do my hair." What follow-up keeps the chat going?', promptKo:'"머리 손질이 쉬워서 건조한 날씨가 더 좋아요." — 대화를 이어가는 후속 질문은?',
+      correct:'What\'s your favourite season overall? Do you prefer summer or autumn?', correctKo:'전반적으로 어떤 계절을 가장 좋아해요? 여름이요, 가을이요?',
+      wrongs:['Have you ever thought about becoming an accountant?','Do you know where the nearest post office is?','What time does your local gym open?'],
+      explanation:'✅ Expanding the weather preference talk by asking about favourite seasons is a smooth, natural continuation. The wrong answers abandon the topic completely.' },
+  ];
+
+  let pqSelected = {};
+  let pqAttempts = 0;
+  let pqBest = null;
+  let pqActiveQuestions = [];
+
+  function initPQuiz() {
+    pqSelected = {};
+    pqActiveQuestions = shuffle(ALL_PQ).slice(0, 8);
+    const container = document.getElementById('pquiz-questions');
+    container.innerHTML = '';
+    document.getElementById('pquiz-result').style.display = 'none';
+
+    pqActiveQuestions.forEach((q, qi) => {
+      const options = shuffle([
+        { text: q.correct, isCorrect: true },
+        ...q.wrongs.slice(0, 3).map(w => ({ text: w, isCorrect: false }))
+      ]);
+
+      const card = document.createElement('div');
+      card.className = 'pq-card';
+
+      const badge = document.createElement('div');
+      badge.className = 'pq-type-badge ' + (q.type === 'response' ? 'pq-type-response' : 'pq-type-followup');
+      badge.textContent = q.type === 'response' ? '🟢 Choose the Best Response' : '🟣 Choose the Best Follow-up Question';
+      card.appendChild(badge);
+
+      const qnum = document.createElement('div');
+      qnum.style.cssText = 'font-size:.75rem;font-weight:800;color:var(--muted);margin-bottom:6px;';
+      qnum.textContent = 'Question ' + (qi + 1) + ' of ' + pqActiveQuestions.length;
+      card.appendChild(qnum);
+
+      const prompt = document.createElement('div');
+      prompt.className = 'pq-prompt';
+      prompt.textContent = q.prompt;
+      card.appendChild(prompt);
+
+      const promptKo = document.createElement('div');
+      promptKo.className = 'pq-prompt-ko';
+      promptKo.textContent = q.promptKo;
+      card.appendChild(promptKo);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'pq-options';
+      const letters = ['A','B','C','D'];
+
+      options.forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.className = 'pq-option';
+        btn.dataset.qi = qi;
+        btn.dataset.correct = opt.isCorrect ? '1' : '0';
+        btn.innerHTML = '<span class="pq-letter">' + letters[oi] + '</span><span>' + opt.text + '</span>';
+        btn.onclick = function() {
+          if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+          optsDiv.querySelectorAll('.pq-option').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          pqSelected[qi] = { btn, isCorrect: opt.isCorrect };
+        };
+        optsDiv.appendChild(btn);
+      });
+      card.appendChild(optsDiv);
+
+      const expl = document.createElement('div');
+      expl.className = 'pq-explanation';
+      expl.dataset.qi = qi;
+      card.appendChild(expl);
+
+      container.appendChild(card);
+    });
+  }
+
+  function checkPQuiz() {
+    let correct = 0;
+    const total = pqActiveQuestions.length;
+    pqActiveQuestions.forEach((q, qi) => {
+      const sel = pqSelected[qi];
+      const card = document.getElementById('pquiz-questions').children[qi];
+      const expl = card.querySelector('.pq-explanation');
+      card.querySelectorAll('.pq-option').forEach(btn => { btn.style.pointerEvents = 'none'; });
+      if (sel) {
+        sel.btn.classList.remove('selected');
+        if (sel.isCorrect) {
+          sel.btn.classList.add('correct');
+          correct++;
+          expl.className = 'pq-explanation show good';
+          expl.textContent = q.explanation;
+        } else {
+          sel.btn.classList.add('wrong');
+          card.querySelectorAll('.pq-option').forEach(btn => { if (btn.dataset.correct === '1') btn.classList.add('correct'); });
+          expl.className = 'pq-explanation show bad';
+          expl.textContent = '❌ Not quite. ' + q.explanation.replace('✅ ','');
+        }
+      } else {
+        card.querySelectorAll('.pq-option').forEach(btn => { if (btn.dataset.correct === '1') btn.classList.add('correct'); });
+        expl.className = 'pq-explanation show bad';
+        expl.textContent = '⚠️ No answer selected. ' + q.explanation.replace('✅ ','');
+      }
+    });
+
+    pqAttempts++;
+    if (pqBest === null || correct > pqBest) pqBest = correct;
+    document.getElementById('pq-score-current').textContent  = correct + '/' + total;
+    document.getElementById('pq-score-best').textContent     = pqBest + '/' + total;
+    document.getElementById('pq-score-attempts').textContent = pqAttempts;
+
+    const pct = Math.round((correct/total)*100);
+    const emoji = pct===100?'🎉':pct>=75?'😊':pct>=50?'🙂':'💪';
+    const msg   = pct===100?'Perfect! 완벽해요!':pct>=75?'Great job! 잘했어요!':pct>=50?'Good effort! 계속 노력해요!':'Keep practicing! 다시 도전해봐요!';
+    const res = document.getElementById('pquiz-result');
+    res.style.display = 'block';
+    res.innerHTML = '<div style="font-size:2.5rem">' + emoji + '</div>' +
+      '<div style="font-size:1.3rem;font-weight:900;color:var(--blue-dark);margin:6px 0">' + correct + ' / ' + total + ' correct</div>' +
+      '<div style="font-size:1rem;font-weight:700;color:var(--muted);margin-bottom:14px">' + msg + '</div>' +
+      '<button onclick="initPQuiz()" style="background:var(--blue);color:white;border:none;border-radius:50px;padding:10px 24px;font-family:\'Nunito\',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;">🔄 Try Again</button>';
+    res.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  document.addEventListener('DOMContentLoaded', initQuiz);
+</script>
+
+</body>
+</html>
